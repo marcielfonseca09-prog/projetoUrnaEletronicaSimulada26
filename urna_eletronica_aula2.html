@@ -1,0 +1,925 @@
+
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Urna Eletrônica Simulada</title>
+
+<style>
+    * {
+        box-sizing: border-box;
+    }
+
+    body {
+        margin: 0;
+        font-family: Arial, sans-serif;
+        background: #eef2f5;
+        color: #202b36;
+        padding: 24px;
+    }
+
+    .container {
+        max-width: 850px;
+        margin: auto;
+        background: white;
+        padding: 28px;
+        border-radius: 12px;
+        box-shadow: 0 4px 18px #00000014;
+    }
+
+    h1, h2 {
+        text-align: center;
+        margin-top: 0;
+    }
+
+    h1 {
+        color: #174b72;
+    }
+
+    .subtitulo {
+        text-align: center;
+        color: #617181;
+        margin-bottom: 25px;
+    }
+
+    .painel {
+        background: #f5f8fa;
+        border: 1px solid #dce4ea;
+        padding: 18px;
+        border-radius: 8px;
+        margin: 16px 0;
+    }
+
+    .candidato {
+        display: flex;
+        justify-content: space-between;
+        gap: 12px;
+        align-items: center;
+        padding: 12px;
+        margin: 8px 0;
+        background: white;
+        border: 1px solid #dce4ea;
+        border-radius: 7px;
+    }
+
+    button {
+        border: 0;
+        border-radius: 6px;
+        padding: 11px 16px;
+        cursor: pointer;
+        font-weight: bold;
+        background: #17669a;
+        color: white;
+    }
+
+    button:hover {
+        filter: brightness(.93);
+    }
+
+    button:disabled {
+        opacity: .5;
+        cursor: not-allowed;
+    }
+
+    .secundario {
+        background: #657786;
+    }
+
+    .perigo {
+        background: #a73535;
+    }
+
+    .sucesso {
+        background: #28784a;
+    }
+
+    input {
+        width: 100%;
+        padding: 12px;
+        border: 1px solid #b9c7d1;
+        border-radius: 6px;
+        font-size: 16px;
+        margin: 8px 0 12px;
+    }
+
+    .acoes {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        margin-top: 14px;
+    }
+
+    .mensagem {
+        min-height: 24px;
+        color: #a73535;
+        font-weight: bold;
+    }
+
+    .oculto {
+        display: none;
+    }
+
+    .destaque {
+        font-size: 18px;
+        font-weight: bold;
+        color: #174b72;
+    }
+
+    .resultado {
+        border-bottom: 1px solid #dce4ea;
+        padding: 12px 0;
+    }
+
+    .resultado:last-child {
+        border: 0;
+    }
+
+    .barra {
+        height: 10px;
+        background: #dce4ea;
+        border-radius: 10px;
+        overflow: hidden;
+        margin-top: 6px;
+    }
+
+    .preenchimento {
+        height: 100%;
+        background: #23845a;
+    }
+
+    table {
+        width: 100%;
+        border-collapse: collapse;
+        margin-top: 12px;
+    }
+
+    th, td {
+        text-align: left;
+        padding: 9px;
+        border-bottom: 1px solid #dce4ea;
+    }
+
+    th {
+        background: #eaf0f4;
+    }
+
+    .rodape {
+        text-align: center;
+        color: #71808b;
+        font-size: 13px;
+        margin-top: 22px;
+    }
+
+    @media (max-width: 550px) {
+        body {
+            padding: 10px;
+        }
+
+        .container {
+            padding: 17px;
+        }
+
+        .candidato {
+            align-items: flex-start;
+            flex-direction: column;
+        }
+
+        .acoes button {
+            flex: 1;
+        }
+    }
+</style>
+</head>
+
+<body>
+
+<main class="container">
+
+    <h1>Urna Eletrônica Simulada</h1>
+
+    <p class="subtitulo">
+        Projeto educativo de votação e apuração
+    </p>
+
+    <!-- TELA INICIAL -->
+    <section id="telaInicio" class="painel">
+
+        <h2>Bem-vindo!</h2>
+
+        <p>
+            Esta simulação possui seis etapas de votação:
+            Presidente, Governador, dois Senadores,
+            Deputado Federal e Deputado Estadual.
+        </p>
+
+        <p>
+            <strong>Administrador:</strong>
+            a senha de encerramento inicial é <code>1234</code>.
+        </p>
+
+        <div class="acoes">
+            <button onclick="iniciarVotacao()">
+                Iniciar votação
+            </button>
+
+            <button class="secundario" onclick="mostrarBoletim()">
+                Ver boletim atual
+            </button>
+        </div>
+
+    </section>
+
+    <!-- TELA DE VOTAÇÃO -->
+    <section id="telaVoto" class="painel oculto">
+
+        <p id="progresso" class="destaque"></p>
+
+        <h2 id="tituloCargo"></h2>
+
+        <div id="listaCandidatos"></div>
+
+        <label for="numeroVoto">
+            <strong>Digite o número do candidato:</strong>
+        </label>
+
+        <input
+            id="numeroVoto"
+            type="text"
+            inputmode="numeric"
+            placeholder="Digite o número"
+        >
+
+        <div class="acoes">
+
+            <button onclick="validarVoto()">
+                Confirmar número
+            </button>
+
+            <button class="secundario" onclick="registrarBranco()">
+                Voto branco
+            </button>
+
+        </div>
+
+        <p id="mensagemVoto" class="mensagem" aria-live="polite"></p>
+
+    </section>
+
+    <!-- TELA DE CONFIRMAÇÃO -->
+    <section id="telaConfirmacao" class="painel oculto">
+
+        <h2>Confirmação do voto</h2>
+
+        <p id="resumoVoto"></p>
+
+        <div class="acoes">
+
+            <button class="sucesso" onclick="confirmarVoto()">
+                Confirmar voto
+            </button>
+
+            <button class="secundario" onclick="voltarVotacao()">
+                Corrigir / digitar novamente
+            </button>
+
+        </div>
+
+    </section>
+
+    <!-- TELA DE ENCERRAMENTO -->
+    <section id="telaFim" class="painel oculto">
+
+        <h2>Votação encerrada</h2>
+
+        <p>
+            A votação foi encerrada.
+            O boletim de urna está disponível abaixo.
+        </p>
+
+        <div class="acoes">
+
+            <button onclick="mostrarBoletim()">
+                Exibir boletim de urna
+            </button>
+
+            <button class="secundario" onclick="window.print()">
+                Imprimir boletim
+            </button>
+
+        </div>
+
+    </section>
+
+    <!-- TELA DO BOLETIM -->
+    <section id="telaBoletim" class="painel oculto">
+
+        <h2>Boletim de Urna</h2>
+
+        <div id="conteudoBoletim"></div>
+
+        <div class="acoes">
+
+            <button class="secundario" onclick="window.print()">
+                Imprimir boletim
+            </button>
+
+            <button class="secundario" onclick="voltarInicio()">
+                Voltar
+            </button>
+
+        </div>
+
+    </section>
+
+    <!-- ÁREA DO ADMINISTRADOR -->
+    <section class="painel" id="painelAdmin">
+
+        <h2>Área do administrador</h2>
+
+        <p>
+            Para encerrar a votação e gerar o resultado final,
+            informe a senha.
+        </p>
+
+        <input
+            id="senhaAdmin"
+            type="password"
+            placeholder="Senha de encerramento"
+        >
+
+        <div class="acoes">
+
+            <button class="perigo" onclick="encerrarVotacao()">
+                Encerrar votação
+            </button>
+
+        </div>
+
+        <p id="mensagemAdmin" class="mensagem" aria-live="polite"></p>
+
+    </section>
+
+    <p class="rodape">
+        Simulação acadêmica — não é uma urna oficial.
+    </p>
+
+</main>
+
+<script>
+
+// 1. CADASTRO DOS CANDIDATOS E CONTADORES DE VOTOS.
+
+const cargos = [
+
+    {
+        nome: "Presidente",
+        maioriaAbsoluta: true,
+
+        candidatos: [
+            { numero: 13, nome: "Lula", partido: "PT", votos: 0 },
+            { numero: 22, nome: "Flavio Bolsonaro", partido: "PL", votos: 0 },
+            { numero: 14, nome: "Renan Santos", partido: "Missão", votos: 0 },
+            { numero: 70, nome: "Augusto Cury", partido: "Avante", votos: 0 }
+        ],
+
+        brancos: 0,
+        nulos: 0
+    },
+
+    {
+        nome: "Governador",
+        maioriaAbsoluta: true,
+
+        candidatos: [
+            { numero: 22, nome: "Zucco", partido: "PL", votos: 0 },
+            { numero: 12, nome: "Juliana Brizola", partido: "PDT", votos: 0 }
+        ],
+
+        brancos: 0,
+        nulos: 0
+    },
+
+    {
+        nome: "Senador - 1ª vaga",
+
+        candidatos: [
+            { numero: 500, nome: "Manuela D'Ávila", partido: "PT", votos: 0 },
+            { numero: 131, nome: "Paulo Pimenta", partido: "PT", votos: 0 },
+            { numero: 222, nome: "Ubiratan Sanderson", partido: "PL", votos: 0 },
+            { numero: 300, nome: "Marcel Van Hattem", partido: "NOVO", votos: 0 }
+        ],
+
+        brancos: 0,
+        nulos: 0
+    },
+
+    {
+        nome: "Senador - 2ª vaga",
+
+        candidatos: [
+            { numero: 500, nome: "Manuela D'Ávila", partido: "PT", votos: 0 },
+            { numero: 131, nome: "Paulo Pimenta", partido: "PT", votos: 0 },
+            { numero: 222, nome: "Ubiratan Sanderson", partido: "PL", votos: 0 },
+            { numero: 300, nome: "Marcel Van Hattem", partido: "NOVO", votos: 0 }
+        ],
+
+        brancos: 0,
+        nulos: 0
+    },
+
+    {
+        nome: "Deputado Federal",
+
+        candidatos: [
+            { numero: 1300, nome: "Pedro Bo", partido: "PT", votos: 0 },
+            { numero: 2200, nome: "Aurelio Faria", partido: "PL", votos: 0 }
+        ],
+
+        brancos: 0,
+        nulos: 0
+    },
+
+    {
+        nome: "Deputado Estadual",
+
+        candidatos: [
+            { numero: 12900, nome: "Diego Picucha", partido: "PDT", votos: 0 },
+            { numero: 15900, nome: "Airton Feller", partido: "MDB", votos: 0 }
+        ],
+
+        brancos: 0,
+        nulos: 0
+    }
+
+];
+
+
+// 2. VARIÁVEIS DE CONTROLE.
+
+const senhaEncerramento = "1234";
+
+let etapaAtual = 0;
+let votoSelecionado = null;
+let totalEleitores = 0;
+let votacaoAberta = false;
+
+
+// 3. FUNÇÃO PARA ALTERNAR AS TELAS.
+
+function mostrarTela(id) {
+
+    document.querySelectorAll("main > section").forEach(function(tela) {
+
+        if (tela.id !== "painelAdmin") {
+            tela.classList.add("oculto");
+        }
+
+    });
+
+    document.getElementById(id).classList.remove("oculto");
+
+}
+
+
+// 4. INICIA A VOTAÇÃO.
+
+function iniciarVotacao() {
+
+    if (!votacaoAberta && totalEleitores > 0) {
+
+        alert("Esta votação já foi encerrada. Atualize a página para iniciar uma nova simulação.");
+
+        return;
+
+    }
+
+    votacaoAberta = true;
+
+    etapaAtual = 0;
+
+    mostrarTela("telaVoto");
+
+    atualizarTelaVoto();
+
+}
+
+
+// 5. MOSTRA OS CANDIDATOS DO CARGO ATUAL.
+
+function atualizarTelaVoto() {
+
+    const cargo = cargos[etapaAtual];
+
+    document.getElementById("progresso").textContent =
+        "Etapa " + (etapaAtual + 1) + " de " + cargos.length;
+
+    document.getElementById("tituloCargo").textContent =
+        "Voto para " + cargo.nome;
+
+    let html = "";
+
+    cargo.candidatos.forEach(function(candidato) {
+
+        html += '<div class="candidato"><span><strong>' +
+            candidato.numero + '</strong> — ' +
+            candidato.nome + ' (' +
+            candidato.partido + ')</span></div>';
+
+    });
+
+    document.getElementById("listaCandidatos").innerHTML = html;
+
+    document.getElementById("numeroVoto").value = "";
+
+    document.getElementById("mensagemVoto").textContent = "";
+
+}
+
+
+// 6. VALIDA O NÚMERO DIGITADO PELO ELEITOR.
+
+function validarVoto() {
+
+    const campo = document.getElementById("numeroVoto");
+
+    const mensagem = document.getElementById("mensagemVoto");
+
+    const entrada = campo.value.trim();
+
+
+    // Verifica se o campo está vazio ou contém caracteres inválidos.
+
+    if (entrada === "" || !/^\d+$/.test(entrada)) {
+
+        mensagem.textContent =
+            "Número inválido. Digite somente números e tente novamente.";
+
+        campo.focus();
+
+        campo.select();
+
+        return;
+
+    }
+
+
+    // Converte o número digitado para formato numérico.
+
+    const numero = Number(entrada);
+
+    const cargo = cargos[etapaAtual];
+
+
+    // Procura o candidato correspondente ao número digitado.
+
+    const candidato = cargo.candidatos.find(function(item) {
+
+        return item.numero === numero;
+
+    });
+
+
+    // Caso o número não pertença ao cargo atual, solicita correção.
+
+    if (candidato === undefined) {
+
+        mensagem.textContent =
+            "Número não encontrado para este cargo. Confira a lista e digite novamente.";
+
+        campo.focus();
+
+        campo.select();
+
+        return;
+
+    }
+
+
+    // Se o número for válido, apresenta a confirmação.
+
+    mensagem.textContent = "";
+
+    votoSelecionado = {
+        tipo: "candidato",
+        candidato: candidato
+    };
+
+    document.getElementById("resumoVoto").textContent =
+        "Número: " + candidato.numero +
+        " | Candidato: " + candidato.nome +
+        " | Partido: " + candidato.partido;
+
+    mostrarTela("telaConfirmacao");
+
+}
+
+
+// 7. PREPARA A CONFIRMAÇÃO DO VOTO BRANCO.
+
+function registrarBranco() {
+
+    votoSelecionado = {
+        tipo: "branco"
+    };
+
+    document.getElementById("resumoVoto").textContent =
+        "Você selecionou VOTO BRANCO. Deseja confirmar?";
+
+    mostrarTela("telaConfirmacao");
+
+}
+
+
+// 8. REGISTRA O VOTO CONFIRMADO.
+
+function confirmarVoto() {
+
+    if (votoSelecionado === null) {
+        return;
+    }
+
+    const cargo = cargos[etapaAtual];
+
+
+    if (votoSelecionado.tipo === "candidato") {
+
+        votoSelecionado.candidato.votos++;
+
+    } else if (votoSelecionado.tipo === "branco") {
+
+        cargo.brancos++;
+
+    }
+
+    avancarEtapa();
+
+}
+
+
+// 9. VOLTA À TELA DE VOTAÇÃO PARA CORRIGIR.
+
+function voltarVotacao() {
+
+    votoSelecionado = null;
+
+    mostrarTela("telaVoto");
+
+    document.getElementById("numeroVoto").focus();
+
+}
+
+
+// 10. AVANÇA PARA O PRÓXIMO CARGO.
+
+function avancarEtapa() {
+
+    votoSelecionado = null;
+
+    etapaAtual++;
+
+
+    if (etapaAtual < cargos.length) {
+
+        mostrarTela("telaVoto");
+
+        atualizarTelaVoto();
+
+    } else {
+
+        totalEleitores++;
+
+        alert("Votos registrados! Obrigado por participar.");
+
+        mostrarTela("telaInicio");
+
+    }
+
+}
+
+
+// 11. CALCULA O RESULTADO DE CADA CARGO.
+
+function calcularResultado(cargo) {
+
+    const candidatos = cargo.candidatos;
+
+    let maiorVoto = 0;
+
+
+    candidatos.forEach(function(candidato) {
+
+        if (candidato.votos > maiorVoto) {
+
+            maiorVoto = candidato.votos;
+
+        }
+
+    });
+
+
+    // Identifica os candidatos que possuem a maior votação.
+
+    const lideres = candidatos.filter(function(candidato) {
+
+        return candidato.votos === maiorVoto && maiorVoto > 0;
+
+    });
+
+
+    // Soma todos os votos válidos.
+
+    const votosValidos = candidatos.reduce(function(total, candidato) {
+
+        return total + candidato.votos;
+
+    }, 0);
+
+
+    if (votosValidos === 0) {
+
+        return "Nenhum candidato recebeu votos válidos.";
+
+    }
+
+
+    // Verifica se ocorreu empate.
+
+    if (lideres.length > 1) {
+
+        return "Empate. Será necessário segundo turno entre os candidatos empatados.";
+
+    }
+
+
+    // Verifica a necessidade de segundo turno.
+
+    if (cargo.maioriaAbsoluta && lideres[0].votos <= votosValidos / 2) {
+
+        return "Segundo turno: nenhum candidato ultrapassou 50% dos votos válidos. Líder: " +
+            lideres[0].nome + " (" + lideres[0].votos + " votos).";
+
+    }
+
+
+    const tituloResultado = cargo.maioriaAbsoluta
+        ? "Vencedor"
+        : "Candidato mais votado";
+
+
+    return tituloResultado + ": " +
+        lideres[0].nome + " (" +
+        lideres[0].partido + "), com " +
+        lideres[0].votos + " voto(s).";
+
+}
+
+
+// 12. MONTA E EXIBE O BOLETIM DE URNA.
+
+function mostrarBoletim() {
+
+    let html = '<p class="destaque">Total de eleitores: ' +
+        totalEleitores + '</p>';
+
+
+    cargos.forEach(function(cargo) {
+
+        // Calcula o total de votos do cargo.
+
+        const totalCargo = cargo.candidatos.reduce(function(total, candidato) {
+
+            return total + candidato.votos;
+
+        }, cargo.brancos + cargo.nulos);
+
+
+        // Apresenta a apuração no console do navegador.
+
+        console.group("BOLETIM DE URNA - " + cargo.nome);
+
+        console.table(cargo.candidatos.map(function(candidato) {
+
+            return {
+                Numero: candidato.numero,
+                Candidato: candidato.nome,
+                Partido: candidato.partido,
+                Votos: candidato.votos
+            };
+
+        }));
+
+        console.log("Votos brancos:", cargo.brancos);
+
+        console.log("Votos nulos:", cargo.nulos);
+
+        console.log("Total de votos:", totalCargo);
+
+        console.log("Resultado:", calcularResultado(cargo));
+
+        console.groupEnd();
+
+
+        // Monta a tabela de resultados.
+
+        html += '<div class="resultado"><h3>' +
+            cargo.nome + '</h3>';
+
+        html += '<table>';
+
+        html += '<tr><th>Número</th><th>Candidato</th><th>Partido</th><th>Votos</th></tr>';
+
+
+        cargo.candidatos.forEach(function(candidato) {
+
+            const percentual = totalCargo > 0
+                ? (candidato.votos / totalCargo) * 100
+                : 0;
+
+
+            html += '<tr><td>' +
+                candidato.numero + '</td><td>' +
+                candidato.nome + '</td><td>' +
+                candidato.partido + '</td><td>' +
+                candidato.votos + '</td></tr>';
+
+
+            html += '<tr><td colspan="4"><div class="barra"><div class="preenchimento" style="width:' +
+                percentual + '%"></div></div></td></tr>';
+
+        });
+
+
+        html += '</table>';
+
+
+        html += '<p>Votos brancos: <strong>' +
+            cargo.brancos + '</strong></p>';
+
+
+        html += '<p>Votos nulos: <strong>' +
+            cargo.nulos + '</strong></p>';
+
+
+        html += '<p>Total de votos neste cargo: <strong>' +
+            totalCargo + '</strong></p>';
+
+
+        html += '<p><strong>' +
+            calcularResultado(cargo) + '</strong></p></div>';
+
+    });
+
+
+    console.log("TOTAL DE ELEITORES:", totalEleitores);
+
+
+    document.getElementById("conteudoBoletim").innerHTML = html;
+
+    mostrarTela("telaBoletim");
+
+}
+
+
+// 13. ENCERRA A VOTAÇÃO COM A SENHA DO ADMINISTRADOR.
+
+function encerrarVotacao() {
+
+    const senha = document.getElementById("senhaAdmin").value;
+
+    const mensagem = document.getElementById("mensagemAdmin");
+
+
+    if (senha !== senhaEncerramento) {
+
+        mensagem.textContent =
+            "Senha incorreta. A votação continua aberta.";
+
+        return;
+
+    }
+
+
+    votacaoAberta = false;
+
+    mensagem.textContent = "";
+
+    document.getElementById("senhaAdmin").value = "";
+
+    mostrarBoletim();
+
+}
+
+
+// 14. RETORNA À TELA INICIAL.
+
+function voltarInicio() {
+
+    mostrarTela("telaInicio");
+
+}
+
+</script>
+
+</body>
+</html>
